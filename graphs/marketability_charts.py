@@ -5,8 +5,9 @@ Makes two interactive chart pages from data/wsl-followers.csv:
 
   graphs/followers_dotplot.html        Every counted player's followers, one row per club,
                                        on a log scale, with each club's median marked.
-  graphs/followers_concentration.html  For each club, the share of its total followers held by
-                                       its top 1, 2, 3 ... players.
+  graphs/followers_concentration.html  Bar chart: for each club, the share of its total followers held
+                                       by its top N players (slider, 1-10), with an option to count only
+                                       each club's top players up to the smallest squad size.
 
 Highlighting: the top five clubs in the WSL table as of 4 December 2026, plus Arsenal (6th),
 are shown in club colours. The other eight clubs are grey.
@@ -89,6 +90,7 @@ def page(title, body):
     .text {{ max-width: 900px; color: #000000; }}
     .embedded .site-header, .embedded .site-footer {{ display: none; }}
     .embedded body {{ min-height: 0; }}
+    .chart-box {{ border: 10px solid {GOLD}; background: {CHART_BG}; }}
   </style>
 </head>
 <body>
@@ -184,7 +186,7 @@ def chart_dotplot(df):
     df["n"] = df.groupby("club_2026_27")["player"].transform("count")
     pattern = [0, 0.18, -0.18, 0.09, -0.09, 0.27, -0.27]
     df["y"] = [row[c] + pattern[k % len(pattern)] for c, k in zip(df["club_2026_27"], df["k"])]
-    df["hover"] = [f"<b>{p}</b><br>{c} &middot; {pos}<br>{f:,.0f} followers"
+    df["hover"] = [f"<b>{p}</b><br>{c} · {pos}<br>{f:,.0f} followers"
                    for p, c, pos, f in zip(df["player"], df["club_2026_27"], df["position"],
                                            df["instagram_followers"])]
 
@@ -236,7 +238,7 @@ def chart_dotplot(df):
         "median followers, which is marked on each row by a white line. The x-axis is logarithmic, so each "
         "gridline step is a multiple rather than a fixed amount. Click a club in the legend to hide or show it.",
     ]
-    body = (f"{fig.to_html(full_html=False, include_plotlyjs='cdn', config=PLOT_CONFIG)}\n"
+    body = (f"    <div class=\"chart-box\">\n{fig.to_html(full_html=False, include_plotlyjs='cdn', config=PLOT_CONFIG)}\n    </div>\n"
             f"    <div class=\"text\">\n{paragraphs_html(paragraphs)}\n    </div>")
     (OUT_DIR / "followers_dotplot.html").write_text(
         page("Instagram followers by club", body), encoding="utf-8")
@@ -244,53 +246,114 @@ def chart_dotplot(df):
 
 
 # ----------------------------------------------------------------------------
-# Chart 2: follower concentration curve
+# Chart 2: follower concentration (bar chart with a "top N players" slider)
 # ----------------------------------------------------------------------------
+SHORT = {"London City Lionesses": "London City", "Manchester City": "Man City",
+         "Manchester United": "Man Utd", "Charlton Athletic": "Charlton",
+         "Birmingham City": "Birmingham", "Crystal Palace": "Crystal Palace"}
+MAX_N = 10   # slider range 1-10; past ~10 players every club is close to 100%
+
+
 def chart_concentration(df):
-    fig = go.Figure()
+    # Fixed bar order: clubs by total followers (all counted players), highest first
+    totals = df.groupby("club_2026_27")["instagram_followers"].sum().sort_values(ascending=False)
+    clubs = totals.index.tolist()
+    smallest = int(df.groupby("club_2026_27").size().min())
 
-    def curve(club):
-        f = df.loc[df["club_2026_27"] == club, "instagram_followers"].sort_values(ascending=False)
-        share = (f.cumsum() / f.sum() * 100).round(1).tolist()
-        return list(range(1, len(share) + 1)), share, f.sum()
-
-    first_other = True
-    for club in sorted(df["club_2026_27"].unique()):
-        if club in STYLE:
-            continue
-        x, y, total = curve(club)
-        fig.add_trace(go.Scatter(
-            x=x, y=y, mode="lines", name=OTHER_LABEL, legendgroup="other", showlegend=first_other,
-            line=dict(color=OTHER_FILL, width=1.5), opacity=0.8,
-            hovertemplate=f"<b>{club}</b><br>Top %{{x}} players: %{{y}}% of {fmt(total)}<extra></extra>",
-        ))
-        first_other = False
-
-    for club, *_ in HIGHLIGHT:
-        s = STYLE[club]
-        x, y, total = curve(club)
-        fig.add_trace(go.Scatter(
-            x=x, y=y, mode="lines+markers", name=s["label"],
-            line=dict(color=s["fill"], width=3),
-            marker=dict(size=7, color=s["fill"], line=dict(color=s["outline"], width=s["width"])),
-            hovertemplate=f"<b>{club}</b><br>Top %{{x}} players: %{{y}}% of {fmt(total)}<extra></extra>",
+    club_data = []
+    for c in clubs:
+        d = df[df["club_2026_27"] == c].sort_values("instagram_followers", ascending=False)
+        s = STYLE.get(c)
+        club_data.append(dict(
+            club=c, short=SHORT.get(c, c),
+            followers=d["instagram_followers"].astype(int).tolist(),
+            players=d["player"].tolist(),
+            fill=s["fill"] if s else OTHER_FILL,
+            outline=s["outline"] if s else CHART_BG,
+            width=s["width"] if s else 1,
         ))
 
-    base_layout(fig, "How much of each club's following belongs to its best-known players", 680)
-    fig.update_layout(margin=dict(t=80, r=260, b=70, l=80))
-    fig.update_xaxes(title_text="Number of players, most-followed first", range=[0.5, 26.5], dtick=5,
-                     color=INK_MUTED, gridcolor=GRID, zeroline=False, fixedrange=True)
-    fig.update_yaxes(title_text="Share of club's total followers (%)", range=[0, 101], ticksuffix="%",
-                     color=INK_MUTED, gridcolor=GRID, zeroline=False, fixedrange=True)
+    fig = go.Figure(go.Bar(
+        x=[c["short"] for c in club_data], y=[0] * len(clubs),
+        marker=dict(color=[c["fill"] for c in club_data],
+                    line=dict(color=[c["outline"] for c in club_data],
+                              width=[c["width"] for c in club_data])),
+        text=[""] * len(clubs), textposition="outside", textfont=dict(color=INK, size=14),
+        cliponaxis=False, hovertemplate="%{customdata}<extra></extra>", customdata=[""] * len(clubs),
+    ))
+    base_layout(fig, "", 640)
+    fig.update_layout(showlegend=False, bargap=0.25, margin=dict(t=90, r=30, b=110, l=80))
+    fig.update_xaxes(tickangle=-35, color=INK, showgrid=False, fixedrange=True)
+    fig.update_yaxes(title_text="Share of club's total followers", range=[0, 105], ticksuffix="%",
+                     dtick=20, color=INK_MUTED, gridcolor=GRID, zeroline=False, fixedrange=True)
+
+    import json
+    controls = f"""    <div class="conc-controls">
+      <label for="conc-n">Top <strong id="conc-n-value">1</strong> most-followed player(s) per club</label>
+      <input type="range" id="conc-n" min="1" max="{MAX_N}" step="1" value="1">
+      <label class="conc-toggle"><input type="checkbox" id="conc-cut">
+        Count only each club's top {smallest} players (the smallest squad), so every club has the same number</label>
+    </div>"""
+    script = f"""    <script>
+      (function () {{
+        const CLUBS = {json.dumps(club_data)};
+        const SMALLEST = {smallest};
+        const gd = document.querySelector(".plotly-graph-div");
+        const slider = document.getElementById("conc-n");
+        const cut = document.getElementById("conc-cut");
+        const nValue = document.getElementById("conc-n-value");
+        const fmt = (v) => v.toLocaleString("en-GB");
+        const sum = (a) => a.reduce((t, v) => t + v, 0);
+
+        function draw() {{
+          const n = Number(slider.value);
+          nValue.textContent = n;
+          const y = [], text = [], hover = [];
+          CLUBS.forEach((c) => {{
+            const pool = cut.checked ? c.followers.slice(0, SMALLEST) : c.followers;
+            const total = sum(pool), top = sum(c.followers.slice(0, n));
+            const share = 100 * top / total;
+            y.push(share);
+            text.push(Math.round(share) + "%");
+            hover.push("<b>" + c.club + "</b><br>Top " + n + ": " + c.players.slice(0, n).join(", ") +
+                       "<br>" + fmt(top) + " of " + fmt(total) + " followers (" + share.toFixed(1) + "%)" +
+                       "<br>Players counted: " + pool.length + " of " + c.followers.length);
+          }});
+          const who = n === 1 ? "most-followed player" : n + " most-followed players";
+          const pool = cut.checked ? " (top " + SMALLEST + " players per club)" : "";
+          Plotly.update(gd, {{ y: [y], text: [text], customdata: [hover] }},
+                        {{ "title.text": "Share of each club's followers held by its " + who + pool }});
+        }}
+        slider.addEventListener("input", draw);
+        cut.addEventListener("change", draw);
+        if (gd.data) draw(); else gd.addEventListener("plotly_afterplot", draw, {{ once: true }});
+      }})();
+    </script>"""
+    style = f"""    <style>
+      .conc-controls {{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+                       margin: 0 0 12px; font-size: 1.05rem; }}
+      .conc-controls input[type=range] {{ width: 260px; accent-color: {GOLD}; }}
+      .conc-toggle {{ flex-basis: 100%; }}
+      .conc-toggle input {{ accent-color: {GOLD}; margin-right: 6px; }}
+    </style>"""
 
     paragraphs = [
         caption_text(),
-        "Each line starts with a club's most-followed player and adds players one at a time in order of "
-        "followers. A line that rises steeply near the start belongs to a club whose following is concentrated "
-        "in a few players; a line that rises gradually belongs to a club whose following is spread across "
-        "the squad. Hover for each club's total.",
+        "Move the slider to choose how many players to count. Each bar then shows what share of that club's "
+        "total following comes from its that-many most-followed players. At 1, a bar at 50% would mean a single "
+        "player holds half of her club's total. A club whose bars stay low is one whose following is spread "
+        "across the squad; a club whose bars start high depends on a few names.",
+        "A club's total is the sum of its individual players' Instagram followers, not the club's own account. "
+        "People who follow a club account cannot be separated into fans of the team and fans of particular "
+        "players, so the club account is not used.",
+        f"Clubs have between {smallest} and {int(df.groupby('club_2026_27').size().max())} counted players, and a "
+        "larger squad lowers each player's share of the total slightly. Tick the box to count only each club's "
+        f"top {smallest} players, so every club is measured on the same number. Bars are in order of total "
+        "followers, highest first.",
     ]
-    body = (f"{fig.to_html(full_html=False, include_plotlyjs='cdn', config=PLOT_CONFIG)}\n"
+    body = (f"{style}\n{controls}\n"
+            f"    <div class=\"chart-box\">\n{fig.to_html(full_html=False, include_plotlyjs='cdn', config=PLOT_CONFIG)}\n    </div>\n"
+            f"{script}\n"
             f"    <div class=\"text\">\n{paragraphs_html(paragraphs)}\n    </div>")
     (OUT_DIR / "followers_concentration.html").write_text(
         page("Follower concentration by club", body), encoding="utf-8")
