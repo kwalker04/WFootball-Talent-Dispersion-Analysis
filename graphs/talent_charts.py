@@ -93,7 +93,7 @@ def page(title, body, extra_head=""):
           <li class="has-dropdown">
             <button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="case-menu">Case Studies</button>
             <ul class="dropdown" id="case-menu">
-              <li><span class="dropdown-item is-pending">Women's Arsenal FC</span></li>
+              <li><a href="case-arsenal.html">Women's Arsenal FC</a></li>
               <li><a href="../case-barcelona.html">Barcelona Femení</a></li>
               <li><a href="../case-kang.html">Michele Kang</a></li>
             </ul>
