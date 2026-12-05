@@ -10,7 +10,24 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Case Studies dropdown: click/tap opens it (hover and keyboard focus are handled in CSS).
+  document.querySelectorAll(".has-dropdown").forEach((item) => {
+    const button = item.querySelector(".dropdown-toggle");
+    if (!button) return;
+    button.addEventListener("click", () => {
+      const open = item.classList.toggle("open");
+      button.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (event) => {
+      if (!item.contains(event.target)) {
+        item.classList.remove("open");
+        button.setAttribute("aria-expanded", "false");
+      }
+    });
+  });
+
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 });
+
 
