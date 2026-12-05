@@ -418,3 +418,64 @@ a.tl-card:focus-visible { border-color: var(--navy); background: #f7f7f7; color:
 
 /* Year links under References */
 .year-links a { margin: 0 4px; }
+
+
+/* ---------- Case Studies dropdown ----------
+   Opens on hover, on keyboard focus, and on click/tap (main.js adds .open). */
+.site-nav .has-dropdown { position: relative; }
+
+.dropdown-toggle {
+  display: block;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 8px 14px;
+  color: var(--gold);
+  font-family: var(--font);
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+.dropdown-toggle::after { content: " \25BE"; font-size: 0.8em; }   /* small down arrow */
+.dropdown-toggle:hover,
+.dropdown-toggle:focus-visible { color: var(--white); }
+.has-dropdown.is-current > .dropdown-toggle { border-bottom-color: var(--gold); }
+
+.site-nav .dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  min-width: 220px;
+  flex-direction: column;
+  gap: 0;
+  padding: 4px 0;
+  background: var(--red);
+  border: 2px solid var(--gold);
+  border-top: 0;
+}
+.has-dropdown:hover > .dropdown,
+.has-dropdown:focus-within > .dropdown,
+.has-dropdown.open > .dropdown { display: flex; }
+
+.dropdown li { margin: 0; }
+.dropdown a,
+.dropdown-item { display: block; padding: 8px 14px; white-space: nowrap; }
+.dropdown-item.is-pending { color: var(--gold); opacity: 0.7; cursor: default; }   /* not linked yet */
+
+/* Phones: the menu is already a stacked list, so show the case studies indented under the label */
+@media (max-width: 760px) {
+  .site-nav .dropdown {
+    position: static;
+    display: flex;
+    min-width: 0;
+    padding: 0 0 0 16px;
+    background: none;
+    border: 0;
+  }
+  .dropdown-toggle { cursor: default; }
+  .dropdown-toggle::after { content: ""; }
+}
+
