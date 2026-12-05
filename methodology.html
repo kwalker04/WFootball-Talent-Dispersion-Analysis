@@ -3,22 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Methodology | The Talent Gap</title>
-  <meta name="description" content="Data sources, collection methods, checks and limitations for The Talent Gap women's football data visualization project.">
+  <title>Methodology | Talent Dispersion</title>
+  <meta name="description" content="Data sources, collection methods, checks and limitations for the Talent Dispersion women's football data visualization project.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
   <header class="site-header">
     <div class="container">
-      <a class="site-title" href="index.html"><span class="mark">&#9632;</span> The Talent Gap</a>
+      <a class="site-title" href="index.html"><span class="mark">&#9632;</span> Talent Dispersion</a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Home</a></li>
           <!-- Add later: <li><a href="visualizations.html">Visualizations</a></li> -->
           <!-- Add later: <li><a href="takeaways.html">Takeaways</a></li> -->
-          <li><a href="case-studies.html">Case Studies</a></li>
+          <li class="has-dropdown">
+            <button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="case-menu">Case Studies</button>
+            <ul class="dropdown" id="case-menu">
+              <li><span class="dropdown-item is-pending">Women's Arsenal FC</span></li>
+              <li><a href="case-barcelona.html">Barcelona Femení</a></li>
+              <li><a href="case-kang.html">Michele Kang</a></li>
+            </ul>
+          </li>
           <li><a href="methodology.html" aria-current="page">Methodology</a></li>
         </ul>
       </nav>
@@ -50,6 +57,7 @@
             <li><a href="#checks">Checks</a></li>
             <li><a href="#corrections">Corrections</a></li>
             <li><a href="#fields">Calculated fields</a></li>
+            <li><a href="#followers">Player follower data</a></li>
             <li><a href="#limitations">Limitations</a></li>
           </ul>
         </nav>
@@ -183,6 +191,44 @@
             </div>
           </section>
 
+          <section id="followers">
+            <h2>Player follower data</h2>
+            <p>
+              The Arsenal case study uses a separate dataset, <code>wsl-followers.csv</code>, with one row
+              per included 2026&ndash;27 WSL player.
+            </p>
+            <h3>Sources</h3>
+            <ul>
+              <li>
+                <strong>FBref</strong>: WSL standard player statistics for 2025&ndash;26 and 2026&ndash;27
+                (squads, minutes, appearances and starts), used to decide which players are included.
+                <a href="https://fbref.com/">fbref.com</a>
+              </li>
+              <li>
+                <strong>Instagram</strong>: follower counts recorded by hand from each included player's
+                public profile on 2 December 2026.
+              </li>
+            </ul>
+            <h3>Who is included</h3>
+            <p>
+              A player is included if she is in a 2026&ndash;27 WSL squad (14 clubs; relegated clubs
+              removed) and meets one of these conditions:
+            </p>
+            <ol>
+              <li>She has played more than 0 WSL minutes in 2026&ndash;27; or</li>
+              <li>
+                She is currently unavailable through injury, and in 2025&ndash;26 she appeared in more than
+                50% of her team's WSL matches up to the point of that injury (12 of 22 matches if she was
+                not injured in 2025&ndash;26). Players on maternity leave are counted under this injury rule.
+              </li>
+            </ol>
+            <p>
+              Players who have not played are left out because they are unlikely to have a following tied
+              to the team, and any following they do have is likely to come from outside it. The final
+              dataset has 304 players.
+            </p>
+          </section>
+
           <section id="limitations">
             <h2>Known limitations</h2>
             <ul>
@@ -206,7 +252,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <span id="year"></span> The Talent Gap</span>
+      <span>Talent Dispersion</span>
       <span><a href="index.html">Home</a></span>
     </div>
   </footer>
