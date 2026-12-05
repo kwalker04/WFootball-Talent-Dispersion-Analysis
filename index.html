@@ -18,7 +18,14 @@
           <li><a href="index.html" aria-current="page">Home</a></li>
           <!-- Add later: <li><a href="visualizations.html">Visualizations</a></li> -->
           <!-- Add later: <li><a href="takeaways.html">Takeaways</a></li> -->
-          <li><a href="case-studies.html">Case Studies</a></li>
+          <li class="has-dropdown">
+            <button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="case-menu">Case Studies</button>
+            <ul class="dropdown" id="case-menu">
+              <li><span class="dropdown-item is-pending">Women's Arsenal FC</span></li>
+              <li><a href="case-barcelona.html">Barcelona Femení</a></li>
+              <li><a href="case-kang.html">Michele Kang</a></li>
+            </ul>
+          </li>
           <li><a href="methodology.html">Methodology</a></li>
         </ul>
       </nav>
@@ -168,3 +175,4 @@
   <script src="js/main.js"></script>
 </body>
 </html>
+

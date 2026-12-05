@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>How uneven are women's leagues? | The Talent Gap</title>
+  <title>How uneven are women's leagues? | Talent Dispersion</title>
   <meta name="description" content="How uneven women's top-flight leagues are compared with men's, by win percentage and goal difference per game.">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -11,14 +11,21 @@
 
   <header class="site-header">
     <div class="container">
-      <a class="site-title" href="index.html"><span class="mark">&#9632;</span> The Talent Gap</a>
+      <a class="site-title" href="index.html"><span class="mark">&#9632;</span> Talent Dispersion </a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Home</a></li>
           <!-- Add later: <li><a href="visualizations.html">Visualizations</a></li> -->
           <!-- Add later: <li><a href="takeaways.html">Takeaways</a></li> -->
-          <li><a href="case-studies.html">Case Studies</a></li>
+          <li class="has-dropdown">
+            <button class="dropdown-toggle" type="button" aria-expanded="false" aria-controls="case-menu">Case Studies</button>
+            <ul class="dropdown" id="case-menu">
+              <li><span class="dropdown-item is-pending">Women's Arsenal FC</span></li>
+              <li><a href="case-barcelona.html">Barcelona Femení</a></li>
+              <li><a href="case-kang.html">Michele Kang</a></li>
+            </ul>
+          </li>
           <li><a href="methodology.html">Methodology</a></li>
         </ul>
       </nav>
@@ -43,7 +50,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <span id="year"></span> The Talent Gap</span>
+      <span id="year"></span> Talent Dispersion </span>
       <span><a href="methodology.html">Methodology &amp; data sources</a></span>
     </div>
   </footer>
@@ -51,3 +58,4 @@
   <script src="js/main.js"></script>
 </body>
 </html>
+
